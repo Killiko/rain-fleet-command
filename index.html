@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="data:,">
+  <meta name="description" content="Rain fleet command: an agent fleet's live output as falling text, every agent's words and tool calls, in depth.">
+  <title>Rain — fleet command</title>
+  <link rel="stylesheet" href="./fonts/fonts.css">
+  <link rel="stylesheet" href="./rain/rain.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./vendor/three/three.module.min.js"
+    }
+  }
+  </script>
+  <script type="module" src="./rain/rain_main.js"></script>
+</head>
+<body data-reader="false" data-frozen="false" data-mode="auto">
+  <main id="rain-stage" aria-label="Live agent output as falling text. The reader gives the same text as plain lines.">
+    <canvas id="rain-canvas" aria-hidden="true"></canvas>
+    <div id="rain-labels"></div>
+  </main>
+  <div id="rain-flash" aria-hidden="true"></div>
+
+  <header id="rain-head" class="rain-hud">
+    <a class="rain-home" href="./" title="Rain fleet command">Fleet command</a>
+    <h1>Rain</h1>
+    <dl class="rain-stats">
+      <div><dt>minds</dt><dd id="stat-minds">0</dd></div>
+      <div><dt>glyphs / s</dt><dd id="stat-fall">0</dd></div>
+      <div><dt>tool calls / min</dt><dd id="stat-calls">0</dd></div>
+      <div title="What this page costs right now: frames drawn in the last second, its own time in each, and how many glyphs the GPU is asked to draw"><dt>cost</dt><dd id="stat-cost">0 fps</dd></div>
+    </dl>
+    <div class="rain-flow" title="Characters the world sent back to the agents (read) against characters the agents wrote, over the last five minutes">
+      <div class="rain-flow-bar"><span id="flow-in"></span><span id="flow-out"></span></div>
+      <p id="flow-text">no text has moved yet</p>
+    </div>
+  </header>
+
+  <nav id="rain-side" class="rain-hud" aria-label="Agents">
+    <h2>Minds</h2>
+    <div id="rain-minds"></div>
+  </nav>
+
+  <div id="rain-controls" class="rain-hud" role="toolbar" aria-label="Rain controls">
+    <button type="button" id="btn-freeze" aria-pressed="false" title="Space">Freeze time</button>
+    <button type="button" id="btn-reader" title="R or Enter">Reader</button>
+    <button type="button" id="btn-auto" aria-pressed="true" title="F">Drift</button>
+    <button type="button" id="btn-overview" aria-pressed="false" title="O">Overview</button>
+    <button type="button" id="btn-views" aria-expanded="false" aria-controls="rain-views" title="G: every way of seeing the fleet">View: Boards</button>
+    <button type="button" id="btn-sound" aria-pressed="false" hidden title="Sound for this view: off until you press it, and quiet">Sound</button>
+    <button type="button" id="btn-helix" aria-pressed="false" title="Every mind as a helix of memory: the newest line faces you, the older ones wind away">Helix</button>
+    <button type="button" id="btn-view" aria-pressed="false" title="The boards become falling streams, and back">Real rain</button>
+    <button type="button" id="btn-colour" aria-expanded="false" aria-controls="rain-settings" title="C">Colour</button>
+    <button type="button" id="btn-help" aria-expanded="false" aria-controls="rain-help">Keys</button>
+    <span id="stat-speed" aria-live="polite"></span>
+  </div>
+
+  <div id="rain-help" class="rain-hud" hidden>
+    <dl>
+      <div><dt>Space</dt><dd>freeze time; the camera still flies, so the rain can be read where it hangs</dd></div>
+      <div><dt>Click a sheet</dt><dd>go to that mind; click it again, or press R, to open the reader</dd></div>
+      <div><dt>← →</dt><dd>previous and next mind</dd></div>
+      <div><dt>Drag · wheel · W A S D Q E</dt><dd>look, move, fly (Shift is faster)</dd></div>
+      <div><dt>F · O</dt><dd>let the camera drift to whoever is busiest · see everyone</dd></div>
+      <div><dt>[ ]</dt><dd>slow the rain down, speed it up</dd></div>
+      <div><dt>V</dt><dd>the view: boards, then the helix (each mind as a spiral of memory: the newest line faces you, the older ones wind away behind it), then real rain (the same words as falling streams)</dd></div>
+      <div><dt>G · 1 to 9</dt><dd>the list of views · go straight to one</dd></div>
+      <div><dt>C</dt><dd>colour: Fleet, Matrix, Ivory or your own, changed live</dd></div>
+      <div><dt>H · Esc</dt><dd>hide these panels · close the reader</dd></div>
+    </dl>
+    <p>Space also swings the camera slowly around the frozen rain. A breathing cursor on a still board is a mind thinking. A board whose mind is resting and quiet fades away: the mind stays in the list on the left, and its board comes back the moment it does something, or when you pick it there. Bright head: the token being written now. Falling bolt: a write landing in a file. Rising thread: a read. Scrambled glyphs: a record the privacy screen withheld; they are random and carry nothing.</p>
+  </div>
+
+  <div id="rain-views" class="rain-hud" hidden>
+    <h2>Ways of seeing the fleet</h2>
+    <div id="view-list" role="group" aria-label="View"></div>
+    <p>Every view draws the same live, screened text. One runs at a time. Press its number, or V for the next.</p>
+  </div>
+  <p id="rain-caption" class="rain-hud" hidden></p>
+
+  <div id="rain-settings" class="rain-hud" hidden>
+    <h2>Colour</h2>
+    <div id="set-presets" class="set-row" role="group" aria-label="Palette"></div>
+    <label class="set-custom">Pick your own <input type="color" id="set-custom" value="#ff9d5c"></label>
+    <h2>View</h2>
+    <div id="set-view" class="set-row" role="group" aria-label="How the agents' text is drawn"></div>
+    <h2>Rain</h2>
+    <div id="set-density" class="set-row" role="group" aria-label="How hard it rains"></div>
+    <h2>Motion</h2>
+    <div id="set-fps" class="set-row" role="group" aria-label="Frames a second: fewer costs the machine less"></div>
+    <h2>Glow</h2>
+    <div id="set-glow" class="set-row" role="group" aria-label="How much the bright glyphs glow"></div>
+    <p>The change is live and is remembered on this browser. Passed, failed, landed, owner needed and question keep their own colours in every palette.</p>
+    <ul class="set-legend" aria-label="Event colours">
+      <li data-type="pass">✓ tests passed</li>
+      <li data-type="fail">✗ tests failed</li>
+      <li data-type="land">◆ landed on main</li>
+      <li data-type="owner">! owner needed</li>
+      <li data-type="ask">? question open</li>
+    </ul>
+  </div>
+
+  <aside id="rain-calls" class="rain-hud" aria-label="Tool calls, newest first">
+    <h2>Calls</h2>
+    <ol id="rain-calls-list"></ol>
+  </aside>
+
+  <button type="button" id="rain-banner" hidden title="Dismiss"></button>
+  <ol id="rain-ticker" class="rain-hud" aria-live="polite" aria-label="Events"></ol>
+  <pre id="rain-status" role="status" hidden></pre>
+
+  <section id="rain-boot" aria-live="polite">
+    <p class="rain-boot-line">Every glyph here was written a moment ago by a mind at work on this codebase.</p>
+    <p class="rain-boot-line">The bright head of each line is the token being written now. Everything behind it is already memory.</p>
+    <p class="rain-boot-wait">Waiting for the first words…</p>
+  </section>
+
+  <aside id="rain-reader" hidden aria-label="Reader">
+    <header>
+      <div>
+        <h2 id="reader-title"></h2>
+        <p id="reader-meta"></p>
+      </div>
+      <div class="reader-buttons">
+        <button type="button" id="reader-hold" aria-pressed="false">Hold</button>
+        <button type="button" id="reader-close" aria-label="Close the reader">Close</button>
+      </div>
+    </header>
+    <div id="reader-body" tabindex="0"></div>
+  </aside>
+</body>
+</html>
