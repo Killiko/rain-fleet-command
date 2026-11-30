@@ -88,5 +88,5 @@ view keeps is written at the top of `rain/rain_views.js`.
 ## Licence
 
 This project's own code is released under the MIT License: see [LICENSE](LICENSE).
-Vendored third-party files keep their own licences: three.js (MIT, `vendor/three/LICENSE`) and the
+Vendored third-party files keep their own licences (see [NOTICE](NOTICE)): three.js (MIT, `vendor/three/LICENSE`) and the
 Archivo and Chivo Mono fonts (SIL Open Font License 1.1, `fonts/OFL.txt`).
