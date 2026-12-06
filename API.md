@@ -20,7 +20,7 @@ reference for every shape below.
 General rules:
 
 * Every answer is JSON with status 200. Any other status shows a small note in the corner and the
-  page keeps going; a request that takes longer than 9 s is abandoned.
+  page keeps going; a request that takes longer than 15 s is abandoned.
 * The page sends `Accept: application/json` and `credentials: 'same-origin'`. If you serve the page
   from a different origin than the API (`?live=https://api.example:9000`), the API must send
   `Access-Control-Allow-Origin` for the page's origin.

@@ -47,7 +47,7 @@ If something does not exist in my project, use the empty answer given below. Do 
 ## 2. Build the seven endpoints
 
 All are `GET`, answer `application/json` with status 200, and must be **read-only** (never change my
-records). Each must answer within a few seconds; the page gives up after 9 s. Cache expensive reads for
+records). Each must answer within a few seconds; the page gives up after 15 s. Cache expensive reads for
 a second or two if needed. Field names and nesting must match `API.md` exactly.
 
 1. **`/api/deck/tree`**: `{ "roots": [node, ...], "busy": false }`. Each node: `id` (`"<engine>:<n>"`),

@@ -631,6 +631,7 @@ const hooks = {
   event(event) { fleetEvent(event); },
   status(part) {
     if ('tree' in part) note('family tree', part.tree);
+    if ('screen' in part) note('screen', part.screen);
     if ('waiting' in part) { hooks.waitingOnOwner = part.waiting; paintBanner(); }
   },
   waitingOnOwner: null,
@@ -1650,7 +1651,7 @@ const mock = LIVE_BASE == null ? createMockServer() : null;
 async function getJson(path) {
   if (mock) return mock.getJson(path);
   const stop = new AbortController();
-  const timer = setTimeout(() => stop.abort(), 9000);
+  const timer = setTimeout(() => stop.abort(), 15000);
   try {
     const answer = await fetch(LIVE_BASE + path, { cache: 'no-store', credentials: 'same-origin', signal: stop.signal,
       headers: { Accept: 'application/json' } });
@@ -1665,7 +1666,7 @@ function every(name, poll, ms) {
   const turn = async () => {
     if (!document.hidden) {
       try { await poll(); note(name, ''); }
-      catch (error) { note(name, error && error.name === 'AbortError' ? 'no answer in 9 s' : String((error && error.message) || error)); }
+      catch (error) { note(name, error && error.name === 'AbortError' ? 'no answer in 15 s' : String((error && error.message) || error)); }
     }
     setTimeout(turn, ms);
   };

@@ -188,6 +188,7 @@ export function createFeed({ getJson, hooks = {} }) {
       return { asked: chosen.length, lines: 0 };
     }
     screen = epoch;
+    call('status', { screen: '' });
     let total = 0;
     for (let i = 0; i < chosen.length; i += 1) {
       const { stream, epoch: asked } = chosen[i];
